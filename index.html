@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ethical AI Business Strategist</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- General Body and Layout Fixes --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: auto;
+            padding: 2rem 1rem;
+        }
+        .app-container {
+            background-color: rgba(18, 25, 33, 0.9);
+            border-radius: 2rem;
+            box-shadow: 0 0 30px rgba(100, 255, 218, 0.2);
+            max-width: 800px;
+            width: 100%;
+            height: 90vh;
+            max-height: 700px;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow-y: auto;
+            transform: scale(1);
+            transition: all 0.3s ease-in-out;
+        }
+        /* Custom scrollbar for a more thematic feel */
+        .app-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .app-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        .app-container::-webkit-scrollbar-thumb {
+            background-color: #64ffda;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+        .app-container:hover {
+            box-shadow: 0 0 40px rgba(100, 255, 218, 0.4);
+        }
+        .screen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            animation: fadeIn 0.5s ease-out;
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        .screen.active {
+            display: flex;
+        }
+        #welcomeScreen, #processingScreen, #resultsScreen, #ideaScreen {
+            justify-content: center;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Component Styles --- */
+        .button-primary {
+            background: #000;
+            color: #64ffda;
+            padding: 1rem 2.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 1.25rem;
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.5);
+            transition: all 0.3s ease;
+            border: 2px solid #64ffda;
+            cursor: pointer;
+            margin-top: 2rem;
+        }
+        .button-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(100, 255, 218, 0.8);
+            background: rgba(100, 255, 218, 0.1);
+        }
+        .button-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .form-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(100, 255, 218, 0.5);
+            background-color: rgba(0,0,0,0.3);
+            color: white;
+            font-size: 1.1rem;
+        }
+        .form-input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.8);
+            border-color: #64ffda;
+        }
+        .loading-spinner {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #64ffda;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 2rem;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .result-card {
+            background-color: rgba(100, 255, 218, 0.05);
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+            max-width: 450px;
+        }
+        .result-title {
+            color: #64ffda;
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .result-text {
+            color: #e0e7ff;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="screen active">
+            <svg class="mb-8" width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 15 L85 35 L85 65 L50 85 L15 65 L15 35 Z" stroke="#64ffda" stroke-width="3" fill="rgba(100,255,218,0.1)"/>
+                <path d="M50 50 L85 35" stroke="#64ffda" stroke-width="2"/>
+                <path d="M50 50 L15 35" stroke="#64ffda" stroke-width="2"/>
+                <path d="M50 50 L50 85" stroke="#64ffda" stroke-width="2"/>
+                <circle cx="50" cy="25" r="5" fill="#64ffda">
+                     <animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="10s" repeatCount="indefinite" />
+                </circle>
+            </svg>
+            <h1 class="text-5xl font-extrabold text-white mb-4 leading-tight" style="text-shadow: 0 0 10px rgba(100, 255, 218, 0.8);">
+                The Ethical AI Business Strategist
+            </h1>
+            <p class="text-lg text-gray-300 mb-6">Bring your idea to life, the right way. Let's build a business plan with an ethical edge.</p>
+            <button id="startButton" class="button-primary">Let's Brainstorm</button>
+        </div>
+
+        <!-- Idea Input Screen -->
+        <div id="ideaScreen" class="screen">
+            <h2 class="text-3xl font-bold text-white mb-6">What is your business idea?</h2>
+            <p class="text-gray-400 mb-8 max-w-md">Enter a simple idea, like "sustainable coffee delivery" or "a mental health app for students".</p>
+            <div class="w-full max-w-lg">
+                <input type="text" id="ideaInput" class="form-input" placeholder="Enter your idea here...">
+                <button id="submitButton" class="button-primary w-full" disabled>Brainstorm with AI</button>
+            </div>
+        </div>
+
+        <!-- Processing Screen -->
+        <div id="processingScreen" class="screen">
+            <div class="loading-spinner"></div>
+            <p class="text-2xl font-semibold text-gray-200">Brainstorming with your AI co-founder...</p>
+            <p class="text-lg text-gray-400 mt-2">Developing a strategy with an ethical focus.</p>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="screen results-section">
+            <h2 class="text-3xl font-bold text-white mb-6">Your Ethical Business Plan</h2>
+            
+            <div class="result-card">
+                <h3 class="result-title">Your Slogan:</h3>
+                <p id="sloganText" class="result-text"></p>
+            </div>
+            <div class="result-card">
+                <h3 class="result-title">Your Target Audience:</h3>
+                <p id="audienceText" class="result-text"></p>
+            </div>
+            <div class="result-card">
+                <h3 class="result-title">Your Ethical Edge:</h3>
+                <p id="ethicsText" class="result-text"></p>
+            </div>
+
+            <button id="goHomeButton" class="button-primary">Start a New Idea</button>
+        </div>
+    </div>
+
+    <script>
+        // Get references to DOM elements
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const ideaScreen = document.getElementById('ideaScreen');
+        const processingScreen = document.getElementById('processingScreen');
+        const resultsScreen = document.getElementById('resultsScreen');
+
+        const startButton = document.getElementById('startButton');
+        const submitButton = document.getElementById('submitButton');
+        const goHomeButton = document.getElementById('goHomeButton');
+        
+        const ideaInput = document.getElementById('ideaInput');
+        
+        const sloganText = document.getElementById('sloganText');
+        const audienceText = document.getElementById('audienceText');
+        const ethicsText = document.getElementById('ethicsText');
+
+        const textApiUrl = `https://simbot-api-proxy-584934630915.australia-southeast2.run.app/generate-text`;
+
+        // --- Screen Management Functions ---
+        function showScreen(screenToShow) {
+            const screens = [welcomeScreen, ideaScreen, processingScreen, resultsScreen];
+            screens.forEach(screen => {
+                screen.classList.toggle('active', screen === screenToShow);
+            });
+            document.getElementById('app').scrollTo(0, 0);
+        }
+
+        // --- Core Application Logic ---
+        async function processBusinessIdea() {
+            const userIdea = ideaInput.value.trim();
+            if (!userIdea) return;
+
+            showScreen(processingScreen);
+
+            const textPrompt = `You are an expert business strategist AI that champions ethical practices. A user will provide a business idea. Your task is to generate a concise, positive, and encouraging mini-business plan. Use New Zealand English phrasing where appropriate.
+
+The user's idea is: "${userIdea}".
+
+Structure your response as a JSON object with three keys: "slogan", "audience", and "ethics".
+- "slogan": Create one catchy, positive slogan for the business.
+- "audience": Describe a likely target audience in one sentence.
+- "ethics": Identify one potential ethical challenge and suggest a proactive way to address it in one or two sentences.
+
+Example for 'sustainable coffee delivery':
+{
+  "slogan": "Your Daily Brew, Done Right by the World.",
+  "audience": "Eco-conscious professionals and students who appreciate quality coffee delivered to their door.",
+  "ethics": "A key challenge is ensuring supply chain transparency. You can address this by partnering with Fair Trade certified farms and sharing their stories with your customers."
+}`;
+
+            const textPayload = {
+                contents: [{ role: "user", parts: [{ text: textPrompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            "slogan": { "type": "STRING" },
+                            "audience": { "type": "STRING" },
+                            "ethics": { "type": "STRING" }
+                        },
+                        "propertyOrdering": ["slogan", "audience", "ethics"]
+                    }
+                },
+                safetySettings: [
+                    { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_LOW_AND_ABOVE" },
+                    { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_LOW_AND_ABOVE" },
+                    { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_LOW_AND_ABOVE" },
+                    { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_LOW_AND_ABOVE" }
+                ]
+            };
+
+            try {
+                const response = await fetch(textApiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(textPayload)
+                });
+
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
+
+                const result = await response.json();
+                
+                if (result.candidates && result.candidates[0].content) {
+                    const jsonString = result.candidates[0].content.parts[0].text;
+                    const parsedJson = JSON.parse(jsonString);
+
+                    sloganText.textContent = parsedJson.slogan;
+                    audienceText.textContent = parsedJson.audience;
+                    ethicsText.textContent = parsedJson.ethics;
+                } else {
+                    throw new Error("Invalid API response structure");
+                }
+
+            } catch (error) {
+                console.error("Error processing business idea:", error);
+                sloganText.textContent = 'Error';
+                audienceText.textContent = 'Could not generate a business plan due to a system error.';
+                ethicsText.textContent = 'Please try again with a different idea.';
+            }
+
+            showScreen(resultsScreen);
+        }
+
+        // --- Event Listeners ---
+        startButton.addEventListener('click', () => showScreen(ideaScreen));
+        submitButton.addEventListener('click', processBusinessIdea);
+        goHomeButton.addEventListener('click', () => {
+            ideaInput.value = ''; // Clear input for next user
+            submitButton.disabled = true;
+            showScreen(welcomeScreen)
+        });
+        
+        ideaInput.addEventListener('input', () => {
+            // Enable submit button only if there is text
+            submitButton.disabled = ideaInput.value.trim() === '';
+        });
+        
+        ideaInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter' && !submitButton.disabled) {
+                event.preventDefault();
+                processBusinessIdea();
+            }
+        });
+        
+        // Initial screen load
+        showScreen(welcomeScreen);
+    </script>
+</body>
+</html>
